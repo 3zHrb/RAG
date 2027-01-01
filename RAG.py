@@ -55,8 +55,23 @@ def create_chunks(files_contents: list[dict[str, str]], size: int = 120, overlap
 
 
 def create_embeddings(texts: list[str]) -> np.ndarray:
-    r = requests.post(f"{OLLAMA_URL}/api/embed", json={"model":EMBED_MODEL, "input":texts}, timeout=60)
-    return np.array(r.json()["embeddings"])
+    try:
+        r = requests.post(f"{OLLAMA_URL}/api/embed", json={"model":EMBED_MODEL, "input":texts}, timeout=60)
+        return np.array(r.json()["embeddings"])
+    except Exception as e:
+        print(f"error inside create_embeddings(), the reason is: {e}")
+
+
+def llm(prompt: str) -> str:
+    try:
+        r = requests.post(f"{OLLAMA_URL}/api/chat", json={"model": CHAT_MODEL,
+                                                        "stream": False,
+                                                        "messages": [{"role": "user",
+                                                                        "content": prompt}]},
+                                                                        timeout=60)
+        return r.json()["message"]["content"]
+    except Exception as e:
+        print(f"error inside llm(), the reason is: {e}")
 
 
 files_path = get_policy_files()
@@ -66,7 +81,7 @@ file_contents = read_files(files_path)
 #     print(f"============ {index} =============")
 #     print(chunk)
 
-print(create_embeddings("hi there"))
+print(llm("what is the capital of USA?"))
 
 
 
