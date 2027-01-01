@@ -86,7 +86,7 @@ def retrieve(question_embd: np.ndarray, chunks_embd: np.ndarray, k:int = 3) -> n
 
     return top_k_scores_indexes
 
-def main():
+def main(userQuestion: str):
 
     files_path = get_policy_files()
     file_contents = read_files(files_path)
@@ -95,12 +95,13 @@ def main():
     chunks_content = [chunk["chunk"] for chunk in chunks]
 
     chunks_embeddings = create_embeddings(chunks_content)
-    user_question1 = "what are the refund options for a damaged product"
-    user_question2 = "what are the cases when training expenses will need approval"
 
+
+    # user_question1 = "what are the refund options for a damaged product"
+    # user_question2 = "what are the cases when training expenses will need approval"
     #user_question3 = "Who won the 2022 FIFA World Cup?"
 
-    user_question_embeddings = create_embeddings(user_question1)
+    user_question_embeddings = create_embeddings(userQuestion)
 
     top_k_smiliarity_indexes = retrieve(user_question_embeddings, chunks_embeddings)
 
@@ -116,15 +117,22 @@ def main():
     if you don't know (the question's answer is not from any of the chunks), just answer: I don't know
 
     policies chunks: {top_k_chunks}
-    customer question: {user_question1}
+    customer question: {userQuestion}
     """
 
     llm_answer = llm(prompt=prompt)
-    print(llm_answer)
+    print("\n")
+    print("-----------------------------------------------------------------------------------------------")
+    print(f"** LLM **: {llm_answer}")
+    print("-----------------------------------------------------------------------------------------------")
+    print("\n")
 
 
 if __name__ == "__main__":
-    main()
+    while True:
+        userQuestion = input("Ask: ")
+        main(userQuestion)
+
 
 # for index, chunk in  enumerate(chunks):
 #     print(f"============ {index} =============")
