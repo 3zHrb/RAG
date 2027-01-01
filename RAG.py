@@ -73,15 +73,64 @@ def llm(prompt: str) -> str:
     except Exception as e:
         print(f"error inside llm(), the reason is: {e}")
 
+def retrieve(question_embd: np.ndarray, chunks_embd: np.ndarray, k:int = 3) -> np.ndarray:
 
-files_path = get_policy_files()
-file_contents = read_files(files_path)
-# chunks = create_chunks(file_contents)
+    question_embd = question_embd[0]
+
+    dot_product = (chunks_embd @ question_embd)
+    question_embd_magnitude = np.linalg.norm(question_embd)
+    chunk_embed_magnitude = np.linalg.norm(chunks_embd, axis=1)
+
+    scors = (dot_product) / (question_embd_magnitude * chunk_embed_magnitude)
+    top_k_scores_indexes = np.argsort(scors)[::-1][:k]
+
+    return top_k_scores_indexes
+
+def main():
+
+    files_path = get_policy_files()
+    file_contents = read_files(files_path)
+    chunks = create_chunks(file_contents)
+
+    chunks_content = [chunk["chunk"] for chunk in chunks]
+
+    chunks_embeddings = create_embeddings(chunks_content)
+    user_question1 = "what are the refund options for a damaged product"
+    user_question2 = "what are the cases when training expenses will need approval"
+
+    #user_question3 = "Who won the 2022 FIFA World Cup?"
+
+    user_question_embeddings = create_embeddings(user_question1)
+
+    top_k_smiliarity_indexes = retrieve(user_question_embeddings, chunks_embeddings)
+
+
+    top_k_chunks= [
+        chunks[index]
+        for index in top_k_smiliarity_indexes
+        ]
+
+    prompt = f"""
+    your goal is to answer a customer question from the policies chunks, your answer should include a breif answer
+    with the chunk you answered from and the source of that chunk.
+    if you don't know (the question's answer is not from any of the chunks), just answer: I don't know
+
+    policies chunks: {top_k_chunks}
+    customer question: {user_question1}
+    """
+
+    llm_answer = llm(prompt=prompt)
+    print(llm_answer)
+
+
+if __name__ == "__main__":
+    main()
+
 # for index, chunk in  enumerate(chunks):
 #     print(f"============ {index} =============")
 #     print(chunk)
 
-print(llm("what is the capital of USA?"))
+
 
 
 
