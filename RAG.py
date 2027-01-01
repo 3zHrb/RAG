@@ -54,14 +54,19 @@ def create_chunks(files_contents: list[dict[str, str]], size: int = 120, overlap
         
 
 
+def create_embeddings(texts: list[str]) -> np.ndarray:
+    r = requests.post(f"{OLLAMA_URL}/api/embed", json={"model":EMBED_MODEL, "input":texts}, timeout=60)
+    return np.array(r.json()["embeddings"])
 
 
 files_path = get_policy_files()
 file_contents = read_files(files_path)
-chunks = create_chunks(file_contents)
-for index, chunk in  enumerate(chunks):
-    print(f"============ {index} =============")
-    print(chunk)
+# chunks = create_chunks(file_contents)
+# for index, chunk in  enumerate(chunks):
+#     print(f"============ {index} =============")
+#     print(chunk)
+
+print(create_embeddings("hi there"))
 
 
 
