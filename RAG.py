@@ -2,33 +2,69 @@ import requests
 import numpy as np
 from pathlib import Path
 
-Ollama = "http://localhost:11434"
-Embed_Model = "nomic-embed-text"
-Chat_Model = "qwen3:4b-instruct"
+OLLAMA_URL = "http://localhost:11434"
+EMBED_MODEL = "nomic-embed-text"
+CHAT_MODEL = "qwen3:4b-instruct"
+
+POLICIES_DIR = Path(__file__).resolve().parent / "Policies"
 
 
+def get_policy_files() -> list[str]:
 
-def parse_Files():
+    policy_file_paths = POLICIES_DIR.glob("*.md")
 
-    cwd = Path.cwd()
-
-    Policies_Files_Path = list(Path(f"{cwd}/Policies").glob("*md"))
-
-    return Policies_Files_Path
+    return policy_file_paths
 
 
+def read_files(files: list[Path]) -> list[dict[str, str]]:
 
-
-
-def read_Files(files):
+    documents = []
 
     for file in files:
         with open(file, "r") as f:
-            print(f.read())
+            source = file.name
+            content = f.read()
+            
+            documents.append(
+                {
+                    "source": source,
+                    "content": content
+                }
+            )
+    
+    return documents
+
+
+def create_chunks(files_contents: list[dict[str, str]], size: int = 120, overlap:int = 20) -> list[dict[str, str]]:
+
+    chunks = []
+
+    step = size - overlap
+
+    for f_content in files_contents:
+        words = f_content["content"].split()
+
+        chunks.extend(
+            {"source":f_content["source"], "chunk" : " ".join(words[i:i+size])}
+            for i in range(0, len(words), step)
+            if len(words) - i > overlap or i == 0
+        )
+        
+    return chunks
+        
 
 
 
-files_path = parse_Files()
-file_content = read_Files(files_path)
+
+files_path = get_policy_files()
+file_contents = read_files(files_path)
+chunks = create_chunks(file_contents)
+for index, chunk in  enumerate(chunks):
+    print(f"============ {index} =============")
+    print(chunk)
+
+
+
+
 
 
